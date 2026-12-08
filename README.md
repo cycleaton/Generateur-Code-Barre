@@ -5,6 +5,14 @@
 Créez des codes-barres, des QR codes et des planches d'étiquettes, **100 % hors ligne**.
 Aucune donnée ne quitte votre ordinateur.
 
+## Vidéo de démonstration
+
+[![Voir la vidéo de démonstration](video/apercu.png)](video/Demo-Generateur-Codes-Barres.mp4)
+
+▶ [Regarder la démo (1 min 48, avec voix off)](video/Demo-Generateur-Codes-Barres.mp4)
+
+## Les deux versions
+
 Deux versions, avec la même interface :
 
 | Fichier | Pour qui | Comment l'utiliser |
@@ -59,6 +67,7 @@ src/web/        interface (index.html, styles.css, app.js, formats.js, exporters
 src/windows/    programme Windows (Program.cs) : fenêtre WebView2 et boîtes « Enregistrer sous »
 vendor/         bwip-js (moteur de codes-barres) et WebView2 (Microsoft)
 build.ps1       construit GenerateurCodeBarre.html puis GenerateurCodeBarre.exe
+video/          vidéo de démo, voix off (ElevenLabs) et scripts de montage
 ```
 
 Après une modification, lancez :
