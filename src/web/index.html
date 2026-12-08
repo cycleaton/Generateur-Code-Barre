@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de codes-barres</title>
+<link rel="icon" type="image/png" href="assets/logo-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/logo-192.png" alt="" class="brand-logo" id="brandLogo">
+    <div>
+      <h1>Générateur de codes-barres</h1>
+      <p class="brand-sub">Fonctionne hors ligne · <span id="appVersion"></span></p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="single" role="tab">Code unique</button>
+    <button class="tab" data-tab="batch" role="tab">En lot</button>
+    <button class="tab" data-tab="labels" role="tab">Planche d'étiquettes</button>
+    <button class="tab" data-tab="history" role="tab">Historique</button>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeBtn" title="Changer de thème" aria-label="Changer de thème">◐</button>
+    <button class="icon-btn" id="aboutBtn" title="À propos" aria-label="À propos">i</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Réglages communs ============ -->
+  <aside class="panel settings" id="settingsPanel">
+    <section class="group">
+      <label class="lbl" for="bcid">Format</label>
+      <select id="bcid"></select>
+      <div class="custom-bcid hidden" id="customBcidRow">
+        <label class="lbl" for="customBcid">Identifiant bwip-js</label>
+        <input id="customBcid" type="text" placeholder="ex. royalmail, kix, postnet…" spellcheck="false">
+      </div>
+      <p class="hint" id="formatHint"></p>
+    </section>
+
+    <section class="group" id="valueGroup">
+      <div class="assist-row hidden" id="assistRow">
+        <label class="lbl" for="assistType">Contenu</label>
+        <select id="assistType">
+          <option value="text">Texte libre</option>
+          <option value="url">Lien web (URL)</option>
+          <option value="wifi">Réseau Wi-Fi</option>
+          <option value="vcard">Carte de visite (vCard)</option>
+          <option value="email">E-mail</option>
+          <option value="sms">SMS</option>
+          <option value="tel">Téléphone</option>
+          <option value="geo">Position GPS</option>
+        </select>
+      </div>
+      <div id="assistFields"></div>
+      <div id="valueRow">
+        <label class="lbl" for="value">Valeur à encoder</label>
+        <textarea id="value" rows="2" spellcheck="false"></textarea>
+      </div>
+      <div class="msg" id="valueMsg" role="status"></div>
+    </section>
+
+    <details class="group" open>
+      <summary>Apparence</summary>
+      <div class="grid2">
+        <label title="Épaisseur de la barre la plus fine (ou d'un carré pour les codes 2D). 0,33 mm est la taille standard.">Largeur du module (mm)
+          <input type="number" id="modulemm" min="0.1" max="3" step="0.01" value="0.33">
+        </label>
+        <label class="only-1d">Hauteur des barres (mm)
+          <input type="number" id="height" min="2" max="200" step="0.5" value="15">
+        </label>
+        <label title="Zone blanche autour du code, en nombre de modules (10 recommandé pour les codes à barres).">Marge autour (modules)
+          <input type="number" id="padding" min="0" max="40" value="10">
+        </label>
+        <label>Rotation
+          <select id="rotate">
+            <option value="N">Aucune</option>
+            <option value="R">90° droite</option>
+            <option value="I">180°</option>
+            <option value="L">90° gauche</option>
+          </select>
+        </label>
+        <label>Couleur des barres
+          <input type="color" id="barcolor" value="#000000">
+        </label>
+        <label>Couleur du fond
+          <input type="color" id="bgcolor" value="#ffffff">
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="transparent"> Fond transparent (PNG / SVG)</label>
+      <div class="only-1d">
+        <label class="check"><input type="checkbox" id="includetext" checked> Afficher le texte lisible</label>
+        <div class="grid2">
+          <label>Taille du texte
+            <input type="number" id="textsize" min="6" max="30" value="10">
+          </label>
+          <label>Texte au-dessus
+            <select id="textpos"><option value="below">Non (dessous)</option><option value="above">Oui (dessus)</option></select>
+          </label>
+        </div>
+      </div>
+      <label class="lbl" for="caption">Légende sous le code (optionnel)</label>
+      <input type="text" id="caption" placeholder="ex. nom du produit, prix…">
+    </details>
+
+    <details class="group only-2d">
+      <summary>Options 2D (QR, Data Matrix…)</summary>
+      <label class="only-qr">Correction d'erreur
+        <select id="eclevel">
+          <option value="L">Faible (7 %)</option>
+          <option value="M" selected>Moyenne (15 %)</option>
+          <option value="Q">Forte (25 %)</option>
+          <option value="H">Maximale (30 %)</option>
+        </select>
+      </label>
+      <div class="only-qr">
+        <label class="check"><input type="checkbox" id="useLogo"> Logo au centre du QR code</label>
+        <div class="logo-pick hidden" id="logoPick">
+          <label class="check"><input type="radio" name="logoSrc" value="app" checked> Logo de l'application</label>
+          <label class="check"><input type="radio" name="logoSrc" value="file"> Mon image :
+            <input type="file" id="logoFile" accept="image/*"></label>
+          <label>Taille du logo
+            <input type="range" id="logoSize" min="10" max="30" value="20"><output id="logoSizeOut">20 %</output>
+          </label>
+          <p class="hint">La correction passe automatiquement en « Maximale » pour que le code reste lisible.</p>
+        </div>
+      </div>
+    </details>
+  </aside>
+
+  <!-- ============ Code unique ============ -->
+  <section class="view active" id="view-single">
+    <div class="preview-card">
+      <div class="preview-area checker" id="previewArea">
+        <canvas id="previewCanvas"></canvas>
+        <div class="preview-empty hidden" id="previewEmpty">Saisissez une valeur pour voir le code-barres</div>
+      </div>
+      <div class="preview-info" id="previewInfo"></div>
+      <div class="actions">
+        <button class="btn primary" id="savePng">Enregistrer PNG</button>
+        <button class="btn" id="saveSvg">SVG</button>
+        <button class="btn" id="savePdf">PDF</button>
+        <button class="btn" id="copyImg">Copier l'image</button>
+        <button class="btn" id="printOne">Imprimer</button>
+        <button class="btn ghost" id="favOne" title="Ajouter aux favoris">☆ Favori</button>
+      </div>
+      <div class="export-row">
+        <label>Résolution PNG
+          <select id="pngDpi">
+            <option value="150">Web / écran (150 dpi)</option>
+            <option value="300" selected>Impression (300 dpi)</option>
+            <option value="600">Haute qualité (600 dpi)</option>
+          </select>
+        </label>
+        <label>Copies à imprimer <input type="number" id="printCopies" min="1" max="500" value="1"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ En lot ============ -->
+  <section class="view" id="view-batch">
+    <div class="panel">
+      <div class="batch-top">
+        <div class="batch-input">
+          <label class="lbl" for="batchText">Une valeur par ligne <span class="hint">(collez depuis Excel : 1re colonne = valeur, 2e colonne = légende)</span></label>
+          <textarea id="batchText" rows="9" spellcheck="false" placeholder="123456789012&#10;123456789029&#10;…"></textarea>
+          <div class="actions small">
+            <label class="btn file-btn">Importer CSV / TXT<input type="file" id="batchFile" accept=".csv,.txt,.tsv,text/plain,text/csv"></label>
+            <button class="btn" id="batchClear">Vider</button>
+          </div>
+        </div>
+        <div class="batch-seq">
+          <h3>Numérotation automatique</h3>
+          <div class="grid2">
+            <label>Préfixe <input type="text" id="seqPrefix" placeholder="ex. LOT-"></label>
+            <label>Suffixe <input type="text" id="seqSuffix"></label>
+            <label>Début <input type="number" id="seqStart" value="1"></label>
+            <label>Fin <input type="number" id="seqEnd" value="50"></label>
+            <label>Pas <input type="number" id="seqStep" value="1" min="1"></label>
+            <label>Chiffres (zéros devant) <input type="number" id="seqPad" value="4" min="0" max="20"></label>
+          </div>
+          <div class="actions small">
+            <button class="btn" id="seqReplace">Remplacer la liste</button>
+            <button class="btn" id="seqAppend">Ajouter à la liste</button>
+          </div>
+        </div>
+      </div>
+      <div class="batch-bar">
+        <span id="batchCount">0 code</span>
+        <div class="actions small">
+          <button class="btn primary" id="batchZipPng">ZIP de PNG</button>
+          <button class="btn" id="batchZipSvg">ZIP de SVG</button>
+          <button class="btn" id="batchPdf">PDF (1 code par page)</button>
+          <button class="btn" id="batchToLabels">→ Planche d'étiquettes</button>
+        </div>
+      </div>
+      <div class="batch-grid" id="batchGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ Planche d'étiquettes ============ -->
+  <section class="view" id="view-labels">
+    <div class="panel labels-layout">
+      <div class="labels-form">
+        <h3>Contenu</h3>
+        <label class="check"><input type="radio" name="labelSource" value="single" checked> Le code unique, répété</label>
+        <label class="check"><input type="radio" name="labelSource" value="batch"> La liste « En lot »</label>
+        <label class="only-repeat">Nombre d'étiquettes <input type="number" id="labelRepeat" min="1" max="5000" value="24"></label>
+        <label>Exemplaires de chaque code <input type="number" id="labelCopies" min="1" max="100" value="1"></label>
+
+        <h3>Feuille</h3>
+        <label>Modèle
+          <select id="labelPreset"></select>
+        </label>
+        <div class="grid2">
+          <label>Papier
+            <select id="paper">
+              <option value="A4">A4 (210 × 297)</option>
+              <option value="A5">A5 (148 × 210)</option>
+              <option value="Letter">US Letter</option>
+            </select>
+          </label>
+          <label>Orientation
+            <select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Paysage</option></select>
+          </label>
+          <label>Colonnes <input type="number" id="lCols" min="1" max="20"></label>
+          <label>Lignes <input type="number" id="lRows" min="1" max="40"></label>
+          <label>Largeur étiquette (mm) <input type="number" id="lW" step="0.1" min="5"></label>
+          <label>Hauteur étiquette (mm) <input type="number" id="lH" step="0.1" min="5"></label>
+          <label>Marge haute (mm) <input type="number" id="lTop" step="0.1" min="0"></label>
+          <label>Marge gauche (mm) <input type="number" id="lLeft" step="0.1" min="0"></label>
+          <label>Espace horizontal (mm) <input type="number" id="lGapX" step="0.1" min="0"></label>
+          <label>Espace vertical (mm) <input type="number" id="lGapY" step="0.1" min="0"></label>
+          <label>Marge intérieure (mm) <input type="number" id="lInner" step="0.5" min="0" value="2"></label>
+          <label>Commencer à l'étiquette n° <input type="number" id="lSkip" min="1" value="1"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="lFill"> Agrandir les codes pour remplir l'étiquette</label>
+        <label class="check"><input type="checkbox" id="lBorders" checked> Afficher les contours (aperçu)</label>
+        <label class="check"><input type="checkbox" id="lPrintBorders"> Imprimer aussi les contours</label>
+        <div class="actions">
+          <button class="btn primary" id="labelsPrint">Imprimer</button>
+          <button class="btn" id="labelsPdf">Exporter en PDF</button>
+        </div>
+        <p class="hint" id="labelsInfo"></p>
+      </div>
+      <div class="labels-preview" id="labelsPreview"></div>
+    </div>
+  </section>
+
+  <!-- ============ Historique ============ -->
+  <section class="view" id="view-history">
+    <div class="panel">
+      <div class="history-head">
+        <h3>Favoris et derniers codes</h3>
+        <div class="actions small">
+          <button class="btn" id="histExport">Exporter (JSON)</button>
+          <label class="btn file-btn">Importer<input type="file" id="histImport" accept=".json,application/json"></label>
+          <button class="btn ghost" id="histClear">Effacer l'historique</button>
+        </div>
+      </div>
+      <p class="hint">Chaque code enregistré, copié ou imprimé est ajouté ici automatiquement, sur cet ordinateur uniquement. Cliquez sur un code pour le recharger.</p>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="aboutDlg">
+  <div class="about">
+    <img src="assets/logo-192.png" alt="Logo" class="about-logo">
+    <h2>Générateur de codes-barres</h2>
+    <p class="about-ver" id="aboutVersion"></p>
+    <p>Plus de 50 formats de codes-barres et codes 2D, génération en lot, planches d'étiquettes, export PNG / SVG / PDF.</p>
+    <p><strong>100 % hors ligne :</strong> aucune donnée ne quitte votre ordinateur.</p>
+    <p class="about-credits">Moteur de codes-barres : bwip-js (Mark Warren) et Barcode Writer in Pure PostScript (Terry Burton), licence MIT.</p>
+    <form method="dialog"><button class="btn primary">Fermer</button></form>
+  </div>
+</dialog>
+
+<div id="printRoot" aria-hidden="true"></div>
+
+<script src="../../vendor/bwip-js/bwip-js-min.js"></script>
+<script src="formats.js"></script>
+<script src="exporters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
